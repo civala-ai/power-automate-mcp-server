@@ -65,7 +65,7 @@
     "prepublishOnly": "pnpm check:versions && pnpm run ci"
   },
   "dependencies": {
-    "@azure/msal-node": "^5.4.3",
+    "@azure/msal-node": "^7.2.5",
     "dotenv": "^17.4.2",
     "functype": "^1.8.0",
     "somamcp": "^1.1.1",
