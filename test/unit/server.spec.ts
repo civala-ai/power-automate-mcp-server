@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 
-import { activeTelemetrySinks, createPowerAutomateServer, loadConfig, PKG_VERSION } from "../../src/index"
+import { activeTelemetrySinks, createAccess, createPowerAutomateServer, loadConfig, PKG_VERSION } from "../../src/index"
 
 const config = loadConfig({ AZURE_CLIENT_ID: "test-client", TELEMETRY: "" } as NodeJS.ProcessEnv).fold(
   (e) => {
@@ -83,5 +83,51 @@ describe("createPowerAutomateServer", () => {
     }
     const enable = tools.find((t) => t.name === "enable_flow")
     expect(enable?.description).toMatch(/DISABLED/)
+  })
+})
+
+describe("who may call the server over HTTP", () => {
+  const listTools = (env: Record<string, string>, headers: Record<string, string> = {}, path = "/mcp") => {
+    const cfg = configFrom({ TRANSPORT: "http", TELEMETRY: "", ...env })
+    return createAccess(cfg, env)
+      .authenticate(new Request(`http://localhost:3333${path}`, { headers, method: "POST" }))
+      .then(
+        () => 200,
+        (refusal: unknown) => (refusal as Response).status,
+      )
+  }
+
+  it("requires MCP_API_KEY as a bearer token", async () => {
+    const env = { MCP_API_KEY: "secret" }
+    expect(await listTools(env)).toBe(401)
+    expect(await listTools(env, { authorization: "Bearer wrong" })).toBe(403)
+    expect(await listTools(env, { authorization: "Bearer secret" })).toBe(200)
+  })
+
+  it.each([{}, { MCP_API_KEY: "" }, { MCP_API_KEY: "${user_config.mcp_api_key}" }])(
+    "stays closed, and prints a new token, with %j",
+    async (env) => {
+      expect(await listTools(env)).toBe(401)
+      expect(createAccess(configFrom(env), env).describe().join("\n")).toMatch(/Generated a token.*[0-9a-f]{64}/)
+    },
+  )
+
+  it("refuses an MCP call on the server itself", async () => {
+    const server = createPowerAutomateServer(configFrom({ MCP_API_KEY: "secret", TELEMETRY: "" }))
+    const call = (headers: Record<string, string>) =>
+      server.fetch(
+        new Request("http://localhost:3333/mcp", {
+          body: JSON.stringify({ id: 1, jsonrpc: "2.0", method: "tools/list" }),
+          headers: { accept: "application/json, text/event-stream", "content-type": "application/json", ...headers },
+          method: "POST",
+        }),
+      )
+    expect((await call({})).status).toBe(401)
+    expect((await call({ authorization: "Bearer secret" })).status).toBe(200)
+  })
+
+  it("listens on localhost unless HOST says otherwise", () => {
+    expect(configFrom({}).host).toBe("127.0.0.1")
+    expect(configFrom({ HOST: "0.0.0.0" }).host).toBe("0.0.0.0")
   })
 })

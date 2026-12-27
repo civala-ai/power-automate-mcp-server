@@ -117,10 +117,8 @@ export const loadConfig = (rawEnv: NodeJS.ProcessEnv = process.env): Either<Conf
         flowScopes,
         tokenCachePath: expandHome(env.TOKEN_CACHE_PATH?.trim() || "~/.cache/power-automate-mcp/token.json"),
         transport,
-        // Default 0.0.0.0 so the HTTP transport is reachable through a container port-forward.
-        // FastMCP otherwise resolves "localhost" to ::1 (IPv6-only), which a Docker publish and
-        // the IPv4 healthcheck can't reach. Override with HOST for a narrower bind.
-        host: env.HOST?.trim() || "0.0.0.0",
+        // Loopback unless the operator says otherwise; the Docker image sets 0.0.0.0.
+        host: env.HOST?.trim() || "127.0.0.1",
         port: parsePort(env.PORT),
         endpoint: ensureEndpoint(env.ENDPOINT),
         mcpApiKey: env.MCP_API_KEY?.trim() || undefined,

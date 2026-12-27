@@ -2,7 +2,7 @@
  * Read-only connection tool: list_connections.
  */
 
-import type { SomaServerInstance } from "somamcp"
+import type { SomaServerInstance } from "somamcp/node"
 import { z } from "zod"
 
 import type { FlowBackend } from "../backend/index.js"

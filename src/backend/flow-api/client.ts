@@ -75,7 +75,7 @@ export const createFlowApiClient = (deps: { tokenProvider: TokenProvider }): Flo
         (): Either<FlowApiError, T> => leftFlowApi<T>("auth_expired", "unreachable"),
       )
     }
-    const token = tokenE.orElse("")
+    const token = tokenE.getOrElse(() => "")
 
     const hasBody = options.body !== undefined
     const init: RequestInit = {
@@ -94,7 +94,7 @@ export const createFlowApiClient = (deps: { tokenProvider: TokenProvider }): Flo
         leftFlowApi<T>("network", `${method} ${path} could not reach api.flow.microsoft.com: ${errMsg(err)}`),
       async (response): Promise<Either<FlowApiError, T>> => {
         if (!response.ok) {
-          const detail = (await Try.fromPromise(response.text())).orElse("")
+          const detail = (await Try.fromPromise(response.text())).getOrElse(() => "")
           return leftFlowApi<T>(statusToKind(response.status), `${method} ${path} returned ${response.status}`, {
             status: response.status,
             detail,

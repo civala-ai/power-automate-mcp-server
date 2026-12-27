@@ -2,7 +2,7 @@
  * Read-only run tools: list_flow_runs, get_flow_run (the debugging workhorse).
  */
 
-import type { SomaServerInstance } from "somamcp"
+import type { SomaServerInstance } from "somamcp/node"
 import { z } from "zod"
 
 import type { FlowBackend } from "../backend/index.js"

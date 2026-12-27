@@ -2,7 +2,7 @@
  * Read-only flow tools: list_flows, get_flow.
  */
 
-import type { SomaServerInstance } from "somamcp"
+import type { SomaServerInstance } from "somamcp/node"
 import { z } from "zod"
 
 import type { FlowBackend } from "../backend/index.js"

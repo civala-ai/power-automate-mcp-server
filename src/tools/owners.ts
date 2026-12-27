@@ -3,7 +3,7 @@
  * appended by the write batch and gated behind ENABLE_WRITE_OPS.)
  */
 
-import type { SomaServerInstance } from "somamcp"
+import type { SomaServerInstance } from "somamcp/node"
 import { z } from "zod"
 
 import type { FlowBackend } from "../backend/index.js"

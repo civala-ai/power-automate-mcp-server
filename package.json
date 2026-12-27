@@ -67,8 +67,8 @@
   "dependencies": {
     "@azure/msal-node": "^5.4.3",
     "dotenv": "^17.4.2",
-    "functype": "^1.8.0",
-    "somamcp": "^1.1.1",
+    "functype": "^2.6.1",
+    "somamcp": "^2.22.0",
     "zod": "^4.4.3"
   },
   "devDependencies": {

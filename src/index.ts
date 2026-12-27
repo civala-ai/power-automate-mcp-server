@@ -14,11 +14,13 @@ import {
   createConsoleTelemetry,
   createFeedbackTool,
   createGithubFeedback,
+  createHttpAccess,
   createJsonFileTelemetry,
   createServer,
+  type HttpAccess,
   type SomaServerInstance,
   type TelemetryCollector,
-} from "somamcp"
+} from "somamcp/node"
 
 import { createTokenManager } from "./auth/token-manager.js"
 import type { ServerConfig, TelemetrySink } from "./auth/types.js"
@@ -51,36 +53,24 @@ const buildTelemetry = (config: ServerConfig): TelemetryCollector | undefined =>
   return createCompositeTelemetry(collectors)
 }
 
-const extractBearer = (request: unknown): string | undefined => {
-  if (request && typeof request === "object" && "headers" in request) {
-    const headers = (request as { headers?: unknown }).headers
-    if (headers && typeof headers === "object") {
-      const record = headers as Record<string, unknown>
-      const auth = record.authorization ?? record.Authorization
-      if (typeof auth === "string" && auth.toLowerCase().startsWith("bearer ")) return auth.slice(7).trim()
-    }
-  }
-  return undefined
-}
-
 /**
- * Protects the HTTP operational endpoints (and HTTP MCP calls) with a static bearer token.
- * Not invoked on stdio. Returns undefined when MCP_API_KEY is unset (local/dev: open).
+ * Who may call the server over HTTP: a bearer token by default, set as MCP_API_KEY. A new one is
+ * made at every start when it is unset. stdio is never asked for one.
  */
-const buildAuthenticate = (
-  config: ServerConfig,
-): ((request: unknown) => Promise<Record<string, unknown> | undefined>) | undefined => {
-  const apiKey = config.mcpApiKey
-  if (!apiKey) return undefined
-  return async (request: unknown): Promise<Record<string, unknown> | undefined> => {
-    if (extractBearer(request) !== apiKey) {
-      throw new Error("unauthorized: invalid or missing bearer token")
-    }
-    return { authorized: true }
-  }
-}
+export const createAccess = (config: ServerConfig, env: NodeJS.ProcessEnv = process.env): HttpAccess =>
+  createHttpAccess({
+    endpoint: config.endpoint,
+    env: { ...env, MCP_API_KEY: config.mcpApiKey },
+    risk: config.enableWriteOps
+      ? "including changing and deleting your flows"
+      : "reading your flows and their run history",
+    tokenVariable: "MCP_API_KEY",
+  })
 
-export const createPowerAutomateServer = (config: ServerConfig): SomaServerInstance => {
+export const createPowerAutomateServer = (
+  config: ServerConfig,
+  access: HttpAccess = createAccess(config),
+): SomaServerInstance => {
   const tokenManager = createTokenManager(config)
   const backend = createFlowApiBackend({ tokenProvider: tokenManager })
 
@@ -93,7 +83,7 @@ export const createPowerAutomateServer = (config: ServerConfig): SomaServerInsta
       "Uses Microsoft's unofficial api.flow.microsoft.com management API (labeled unsupported by Microsoft).",
     ].join(" "),
     telemetry: buildTelemetry(config),
-    authenticate: buildAuthenticate(config),
+    authenticate: access.authenticate,
   })
 
   const readOpts = { defaultEnvironment: config.defaultEnvironment }

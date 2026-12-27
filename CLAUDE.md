@@ -5,7 +5,7 @@ Guidance for Claude Code when working in this repository.
 ## What this is
 
 `power-automate-mcp-server` — an MCP server to **manage and (lightly) author** Microsoft Power
-Automate cloud flows from an agent context. Built on **SomaMCP** (over FastMCP), TypeScript,
+Automate cloud flows from an agent context. Built on **SomaMCP**, TypeScript,
 pnpm, tsdown, vitest, functype, zod v4.
 
 Primary surface is **management** (list/inspect/debug/enable-disable/owners). Flow **authoring**
@@ -31,7 +31,7 @@ the raw workflow-definition JSON, so prefer get_flow-as-template + targeted edit
   passthrough — no fork). The Flow API client depends only on `getToken`, so v2 is a drop-in.
 - **No default client id** — `AZURE_CLIENT_ID` is required (README documents registration).
 - **Tenant default:** `common`. **Package:** public, unscoped `power-automate-mcp-server`.
-- **functype `^1.2.0`**, somamcp `^1.0.9`, @azure/msal-node `^5.2.2`, zod `^4.4.3`.
+- **functype `^2.6.1`**, somamcp `^2.22.0` (`somamcp/node`), @azure/msal-node `^5.2.2`, zod `^4.4.3`.
 - **Node 24** in `.nvmrc` + CI (OIDC trusted publishing needs npm 11.5.1+, which ships with
   Node 24). The `npm@latest` workaround was removed from `publish.yml`.
 
@@ -65,7 +65,7 @@ bin.ts → index.ts (createPowerAutomateServer)
 ## Working in this repo
 
 - `pnpm validate` (format + lint + typecheck + test + build) must stay green; commit per step.
-- functype 1.2.0 gotchas: `.isRight()`/`.isLeft()` are **methods** (call them); `.tap` exists.
+- functype gotchas: `.isRight()`/`.isLeft()` are **methods** (call them); `.tap` exists.
   Verify FP snippets with the functype MCP `validate_code` tool when unsure.
 - Lint enforces functype patterns (`prefer-either`, no `any`). Use `Try.fromPromise` to wrap
   Promise-returning library calls into `Either`/`Try` rather than try/catch.

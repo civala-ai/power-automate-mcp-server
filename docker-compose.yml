@@ -15,13 +15,13 @@ services:
       # at https://microsoft.com/devicelogin. The token persists in the mounted volume below.
       - AZURE_AUTH_MODE=${AZURE_AUTH_MODE:-interactive}
       - TRANSPORT=http
-      # Bind all interfaces so the published port is reachable from the host (fastmcp
-      # otherwise resolves "localhost" to IPv6 ::1, which the port-forward can't reach).
+      # Bind all interfaces so the published port is reachable from the host (the
+      # default is 127.0.0.1, which the port-forward can't reach).
       - HOST=${HOST:-0.0.0.0}
       - PORT=3333
       - ENDPOINT=${ENDPOINT:-/mcp}
       - TOKEN_CACHE_PATH=/data/token.json
-      # Protect the HTTP operational endpoints + MCP calls with a bearer token (recommended).
+      # Token MCP clients must send. Empty: a new one at every start, printed in `docker logs`.
       - MCP_API_KEY=${MCP_API_KEY:-}
       # Write tools are off by default; set true only for a trusted operator.
       - ENABLE_WRITE_OPS=${ENABLE_WRITE_OPS:-false}

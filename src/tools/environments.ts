@@ -3,7 +3,7 @@
  * environment id). Read-only.
  */
 
-import type { SomaServerInstance } from "somamcp"
+import type { SomaServerInstance } from "somamcp/node"
 import { z } from "zod"
 
 import type { FlowBackend } from "../backend/index.js"

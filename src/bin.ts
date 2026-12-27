@@ -14,7 +14,7 @@ import "dotenv/config"
 
 import { createTokenManager } from "./auth/token-manager.js"
 import { loadConfig } from "./config.js"
-import { createPowerAutomateServer } from "./index.js"
+import { createAccess, createPowerAutomateServer } from "./index.js"
 
 /**
  * `--login`: run the device-code (or client-credentials) sign-in once, interactively, then
@@ -70,14 +70,16 @@ const main = async (): Promise<void> => {
       }
 
       const transport = process.argv.includes("--stdio") ? "stdio" : config.transport
-      const server = createPowerAutomateServer({ ...config, transport })
+      const access = createAccess(config)
+      const server = createPowerAutomateServer({ ...config, transport }, access)
 
       if (transport === "http") {
         await server.start({
           transportType: "httpStream",
-          httpStream: { host: config.host, port: config.port, endpoint: config.endpoint },
+          httpStream: { cors: access.cors, host: config.host, port: config.port, endpoint: config.endpoint },
         })
         console.error(`[power-automate] listening on http://${config.host}:${config.port}${config.endpoint}`)
+        access.describe(config.host).forEach((line) => console.error(line))
       } else {
         await server.start({ transportType: "stdio" })
         console.error("[power-automate] running on stdio")

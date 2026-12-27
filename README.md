@@ -15,7 +15,7 @@ Primarily a **management** surface — the Power Automate portal's visual design
 better place to author complex flow logic — but `create_flow`/`update_flow`/`delete_flow` are
 also available (write-gated) for programmatic authoring. Built on
 [SomaMCP](https://github.com/sapientsai/SomaMCP) (telemetry, health/info/
-dashboard, error classification) over FastMCP.
+dashboard, error classification).
 
 > ⚠️ **Unofficial API.** v1 targets `api.flow.microsoft.com` — the surface the Power Automate
 > portal itself uses. Microsoft labels it _"isn't supported. Customers should instead use the
@@ -151,14 +151,24 @@ default environment (`isDefault: true`).
 - `info` MCP tool — server name, version, git SHA, capability counts.
 - `report_feedback` — file API‑drift/bug reports as GitHub issues (`FEEDBACK_GITHUB_REPO`,
   `GITHUB_TOKEN`).
-- HTTP endpoints `/health`, `/health/detail`, `/info`, `/dashboard` (the detailed ones are
-  protected by `MCP_API_KEY` when set).
+- HTTP endpoints `/health`, `/health/detail`, `/info`, `/dashboard` (the detailed ones need
+  the `MCP_API_KEY` token).
 
 ## Configuration
 
 See [`.env.example`](.env.example) for the full list. Highlights: `AZURE_CLIENT_ID` (required),
 `AZURE_TENANT_ID` (`common`), `AZURE_AUTH_MODE`, `TRANSPORT` (`stdio`\|`http`), `PORT`,
 `ENABLE_WRITE_OPS`, `DEFAULT_ENVIRONMENT`, `MCP_API_KEY`, `TELEMETRY`, `TOKEN_CACHE_PATH`.
+
+### HTTP access
+
+HTTP mode requires a bearer token. stdio, the default, needs none.
+
+- **Set a token:** `MCP_API_KEY=$(openssl rand -hex 32)`. Without one, the server creates a new token at every start and prints it to stderr.
+- **Send it:** `Authorization: Bearer <token>` on every request to `/mcp`. A request without it gets 401, and a wrong token gets 403. `/health` stays open for health checks.
+- **Browser clients:** list each web origin in `HTTP_ALLOWED_ORIGINS`, such as `http://localhost:6274`. No website may call the server by default.
+- **Other machines:** the server listens on `127.0.0.1` unless `HOST` says otherwise. The Docker image sets `0.0.0.0`.
+- **Turn the token off:** `HTTP_ALLOW_UNAUTHENTICATED=true`. Anyone who can reach the port can then use your flows. Requests must still name localhost or a host in `HTTP_ALLOWED_HOSTS`.
 
 ## Transports & deployment
 
@@ -184,7 +194,7 @@ See [`.env.example`](.env.example) for the full list. Highlights: `AZURE_CLIENT_
 
 ```bash
 # Docker (single-operator device-code with a persisted token volume)
-AZURE_CLIENT_ID=... docker compose up --build
+AZURE_CLIENT_ID=... MCP_API_KEY=your-secret-token docker compose up --build
 docker compose logs -f          # grab the device code on first run
 curl -s http://localhost:3333/health
 ```
