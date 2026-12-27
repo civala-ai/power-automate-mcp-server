@@ -31,7 +31,7 @@ the raw workflow-definition JSON, so prefer get_flow-as-template + targeted edit
   passthrough — no fork). The Flow API client depends only on `getToken`, so v2 is a drop-in.
 - **No default client id** — `AZURE_CLIENT_ID` is required (README documents registration).
 - **Tenant default:** `common`. **Package:** public, unscoped `power-automate-mcp-server`.
-- **functype `^2.6.1`**, somamcp `^2.22.0` (`somamcp/node`), @azure/msal-node `^5.2.2`, zod `^4.4.3`.
+- **functype `^2.6.1`**, somamcp `^2.22.0` (`somamcp/node`), @azure/msal-node `^5.6.0`, zod `^4.6.7`.
 - **Node 24** in `.nvmrc` + CI (OIDC trusted publishing needs npm 11.5.1+, which ships with
   Node 24). The `npm@latest` workaround was removed from `publish.yml`.
 
